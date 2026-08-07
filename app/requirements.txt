@@ -1,0 +1,48 @@
+# ── Web framework & server ─────────────────────────────────────────────
+fastapi==0.115.9
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+
+# ── Configuration & validation ─────────────────────────────────────────
+pydantic==2.10.4
+pydantic-settings==2.7.1
+python-dotenv==1.0.1
+
+# ── Agent orchestration ────────────────────────────────────────────────
+langgraph==0.2.60
+langchain-core==0.3.28
+langchain-openai==0.2.14
+
+# ── LLM gateway client (OpenAI-compatible: https://genailab.tcs.in) ─────
+openai==1.59.5
+# Trust the OS certificate store (corporate root CAs / SSL inspection).
+truststore==0.10.1
+
+# ── Observability / tracing ────────────────────────────────────────────
+langfuse==2.57.0
+
+# ── Auth & webhook security ────────────────────────────────────────────
+PyJWT[crypto]==2.10.1
+cryptography==44.0.0
+
+# ── Vector store & embeddings (RAG) ────────────────────────────────────
+chromadb==1.0.9
+
+# ── GitHub integration ─────────────────────────────────────────────────
+httpx==0.28.1
+
+# ── Persistence (production: users, review runs, findings) ─────────────
+sqlmodel==0.0.22
+aiosqlite==0.20.0
+
+# ── Auth ───────────────────────────────────────────────────────────────
+bcrypt==4.2.1
+email-validator==2.2.0
+
+# ── Multi-language syntax verification (tree-sitter; optional at import) ─
+tree-sitter==0.26.0
+tree-sitter-language-pack==1.14.3
+
+# ── Testing ────────────────────────────────────────────────────────────
+pytest==8.3.4
+pytest-asyncio==0.25.0

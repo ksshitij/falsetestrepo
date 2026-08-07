@@ -1,0 +1,61 @@
+name: AI Code Review
+
+# Run the multi-agent review pipeline on every pull request. The review code
+# lives in ./app (bundled from the AI Multi-Agent Code Review System) and is
+# executed right here in GitHub Actions, so no external server is required.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+# Least-privilege: read the code, write PR review comments. Nothing else.
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  # Cancel a superseded review when new commits are pushed to the same PR.
+  group: ai-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    # Skip draft PRs until they are marked ready for review.
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: app/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r app/requirements.txt
+
+      - name: Run AI multi-agent review
+        env:
+          # PR review comments use the job token (no GitHub App/PAT needed).
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # LLM gateway — the project's default is the TCS GenAI Lab proxy.
+          # Override with a repository variable LLM_BASE_URL if needed.
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL || 'https://genailab.tcs.in/v1' }}
+          # Real reviews run when you add an encrypted repository secret named
+          # LLM_API_KEY. Without it the review falls back to the deterministic
+          # offline engine so the pipeline still works end to end.
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          MOCK_LLM: ${{ secrets.LLM_API_KEY != '' && 'false' || 'true' }}
+          # Headless job: skip the vector store and tracing for speed.
+          RAG_ENABLED: "false"
+          LANGFUSE_ENABLED: "false"
+          # Trust the OS certificate store (corporate roots / SSL inspection).
+          SSL_USE_OS_TRUSTSTORE: "true"
+        run: |
+          python -m app.cli \
+            --repo "${{ github.repository }}" \
+            --pr "${{ github.event.pull_request.number }}"
+          # To gate merges on critical issues instead of advisory-only, add:
+          #   --fail-on-severity critical
